@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>3DS-friendly Page</title>
+
+  <!-- Keep viewport simple; 3DS has a small screen -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Simple CSS (avoid advanced selectors / layout) -->
+  <style>
+    html,body { margin:0; padding:0; font-family: Helvetica, Arial, sans-serif; background:#f8f8f8; color:#111; }
+    .wrap { max-width:640px; margin:0 auto; padding:18px; box-sizing:border-box; }
+    h1 { font-size:22px; margin:0 0 12px; }
+    p { font-size:14px; line-height:1.4; margin:0 0 12px; }
+
+    /* Large, touch-friendly buttons */
+    .btn {
+      display:block;
+      width:100%;
+      padding:12px 14px;
+      margin:8px 0;
+      font-size:18px;
+      text-align:center;
+      text-decoration:none;
+      color:#fff;
+      background:#0077cc;
+      border-radius:8px;
+      border:none;
+      -webkit-appearance:none;
+    }
+    .btn:active { background:#005fa3; }
+
+    /* Simple card */
+    .card {
+      background:#fff;
+      padding:12px;
+      border-radius:8px;
+      box-shadow:0 0 0 1px rgba(0,0,0,0.03);
+      margin-bottom:12px;
+    }
+
+    /* Tiny nav (no hover reliance) */
+    .nav { margin: 12px 0; }
+    .small { font-size:12px; color:#555; }
+
+    /* Make images scale down */
+    img { max-width:100%; height:auto; display:block; }
+
+    /* Avoid advanced CSS like flexbox which may misbehave in old engines */
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>3DS-friendly demo</h1>
+
+    <div class="card">
+      <p>This page demonstrates simple interactive features that avoid modern JS/CSS that the 3DS browser might not support.</p>
+      <button id="toggleBtn" class="btn">Show Surprise</button>
+      <div id="surprise" style="display:none; margin-top:10px;">
+        <!-- Use a small inline SVG as it's usually supported and avoids extra requests -->
+        <svg width="100%" height="120" viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Smiley">
+          <rect width="100%" height="100%" fill="#fffbeb"/>
+          <circle cx="60" cy="60" r="20" fill="#ffc107"/>
+          <circle cx="240" cy="60" r="20" fill="#ffc107"/>
+          <circle cx="150" cy="70" r="40" fill="#ffecb3"/>
+          <text x="150" y="78" font-size="24" font-family="sans-serif" text-anchor="middle" fill="#333">:)</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="small">Simple counter implemented with old-style JavaScript (no ES6). Works as long as the browser supports basic DOM & localStorage.</p>
+      <button id="inc" class="btn">Increment</button>
+      <button id="dec" class="btn" style="background:#cc4b4b;">Decrement</button>
+      <div id="countDisplay" style="padding:10px 0; font-size:20px; text-align:center;">Count: 0</div>
+    </div>
+
+    <div class="card nav">
+      <a href="#" id="reload" class="small">Reload (safe)</a> — <span class="small">No external scripts or fonts used.</span>
+    </div>
+
+    <p class="small">If something doesn't work, try enabling JavaScript in the browser settings or view the page from a different URL (host it on a simple HTTP server or the web).</p>
+  </div>
+
+  <script>
+    // Plain ES5 JavaScript only
+    (function () {
+      var toggleBtn = document.getElementById('toggleBtn');
+      var surprise = document.getElementById('surprise');
+      var inc = document.getElementById('inc');
+      var dec = document.getElementById('dec');
+      var display = document.getElementById('countDisplay');
+      var reload = document.getElementById('reload');
+
+      // Toggle show/hide
+      toggleBtn.onclick = function (e) {
+        e.preventDefault();
+        if (surprise.style.display === 'none' || surprise.style.display === '') {
+          surprise.style.display = 'block';
+          toggleBtn.textContent = 'Hide Surprise';
+        } else {
+          surprise.style.display = 'none';
+          toggleBtn.textContent = 'Show Surprise';
+        }
+      };
+
+      // Counter using localStorage if available
+      var supportsLS = (function () {
+        try {
+          return 'localStorage' in window && window.localStorage !== null;
+        } catch (e) {
+          return false;
+        }
+      }());
+
+      var count = 0;
+      if (supportsLS) {
+        var stored = window.localStorage.getItem('demo_count');
+        if (stored !== null) {
+          // parse int defensively
+          var n = parseInt(stored, 10);
+          if (!isNaN(n)) { count = n; }
+        }
+      }
+
+      function updateDisplay() {
+        display.textContent = 'Count: ' + count;
+        if (supportsLS) {
+          try { window.localStorage.setItem('demo_count', String(count)); } catch (e) { /* ignore */ }
+        }
+      }
+
+      inc.onclick = function (e) { e.preventDefault(); count += 1; updateDisplay(); };
+      dec.onclick = function (e) { e.preventDefault(); count -= 1; updateDisplay(); };
+
+      reload.onclick = function (e) { e.preventDefault(); window.location.reload(); };
+
+      // Initialize UI
+      updateDisplay();
+
+      // Accessibility: simple keyboard support (many 3DS keyboards won't use it but harmless)
+      document.addEventListener('keydown', function (ev) {
+        var code = ev.which || ev.keyCode;
+        if (code === 38) { // up arrow
+          count += 1; updateDisplay();
+        } else if (code === 40) { // down arrow
+          count -= 1; updateDisplay();
+        }
+      }, false);
+    }());
+  </script>
+</body>
+</html>
